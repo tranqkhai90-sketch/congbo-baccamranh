@@ -189,10 +189,12 @@ const base=()=>location.origin+location.pathname;
 const anhQR=u=>{if(!u)return '';const m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w600':u;};
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 const CHON=new URLSearchParams(location.search).get('da')||'';
-let DA=[];
+let DA=[],daCuon=false,banCu='';
 
 function khoiTao(RAW){
  RAW=RAW||{da:[],tl:[],ch:[]};
+ const sig=JSON.stringify([RAW.da,RAW.tl,RAW.ch]);if(sig===banCu)return;banCu=sig;
+ const giuFl=$('fl').value,giuFs=$('fs').value,giuDa=$('fb-da').value;
  const CH={};(RAW.ch||[]).forEach(r=>{if(r[0])CH[String(r[0]).trim()]=String(r[1]||'').trim()});
  DA=(RAW.da||[]).filter(r=>r[0]&&r[1]&&String(r[5]).trim().toLowerCase()!=='không').map(r=>({
   id:String(r[0]).trim(),ten:r[1],loai:r[2]||'Khác',tt:r[3]||'Đang cập nhật',tom:r[4]||'',
@@ -202,12 +204,14 @@ function khoiTao(RAW){
  const uniq=k=>[...new Set(DA.map(d=>d[k]))];
  $('fl').innerHTML='<option value="">Tất cả loại</option>'+uniq('loai').map(v=>`<option>${esc(v)}</option>`).join('');
  $('fs').innerHTML='<option value="">Mọi tình trạng</option>'+uniq('tt').map(v=>`<option>${esc(v)}</option>`).join('');
+ $('fl').value=giuFl;$('fs').value=giuFs;
  render();
 
- if(CHON&&DA.some(d=>d.id===CHON)){const c=$('c-'+CHON);if(c){c.classList.add('on');setTimeout(()=>c.scrollIntoView({block:'center'}),200);}}
+ if(!daCuon&&CHON&&DA.some(d=>d.id===CHON)){daCuon=true;const c=$('c-'+CHON);if(c){c.classList.add('on');setTimeout(()=>c.scrollIntoView({block:'center'}),200);}}
 
  const GY=DA.filter(d=>stc(d.tt)!=='ok');
  $('fb-da').innerHTML=GY.map(d=>`<option value="${d.id}">${esc(d.ten)}</option>`).join('');
+ if(giuDa)$('fb-da').value=giuDa;
  const gyHide=!GY.length;$('gop-y').hidden=gyHide;document.querySelector('a[href="#gop-y"]').hidden=gyHide;
 
  if(CH['Tên chuyên trang']){$('h-t').textContent=CH['Tên chuyên trang'];document.title=CH['Tên chuyên trang'];}
@@ -255,7 +259,15 @@ $('fb').addEventListener('submit',async e=>{e.preventDefault();
  b.disabled=false;
 });
 
-fetch(API+'?api=json').then(r=>r.json()).then(khoiTao).catch(()=>{$('list').innerHTML='<div class="empty">Chưa tải được dữ liệu, vui lòng tải lại trang.</div>';});
+// Tải nhanh: 1) bản đã lưu trên máy người xem; 2) bản dựng sẵn data.json (tự cập nhật định kỳ); 3) bản mới nhất từ Google Sheet, chạy ngầm
+const KHO='cbbcr-dulieu';let coDuLieu=false;
+const dung=raw=>{if(raw&&raw.da){khoiTao(raw);coDuLieu=true;}};
+const SNAP=/*DL*/{"da":[["DA01","Điều chỉnh Quy hoạch phân khu tỷ lệ 1/2000 tại một phần các phường Cam Nghĩa, Cam Phúc Bắc và một phần xã Cam Thành Nam, thành phố Cam Ranh, tỉnh Khánh Hòa","Quy hoạch phân khu","Đã phê duyệt","","Có","420","250","https://drive.google.com/file/d/1zzpoxQ5gX-OvFCRpM9ZOPPGzI9W0ysIl/view","https://drive.google.com/drive/folders/1tJ4rNmUloZQeY1aeEi-fTbpxuHBGA5rE"],["DA09","Quy hoạch phân khu (tỷ lệ 1/2000) Khu vực 1 phường Bắc Cam Ranh, phường Cam Ranh, phường Cam Linh và phường Ba Ngòi, tỉnh Khánh Hòa","Quy hoạch phân khu","Đã phê duyệt","","Có","","","https://drive.google.com/file/d/13Bu6r19mVaGGnegiBqV73TN2oCsSEo-a/view","https://drive.google.com/drive/folders/1yPIDEd5kqnJBAzggJJFXIh5dpAaG8UCF"],["DA10","Quy hoạch phân khu (tỷ lệ 1/2000) Khu vực 2 phường Bắc Cam Ranh, phường Cam Ranh và phường Ba Ngòi, tỉnh Khánh Hòa","Quy hoạch phân khu","Đã phê duyệt","","Có","","","https://drive.google.com/file/d/1LCa6LlwtZx0SO9Vt6YzVXVjGKMMGJlvX/view","https://drive.google.com/drive/folders/1VSqhBC7z5fGYHzJYDRbSApjHqarKE1XL"],["DA08","Quy hoạch phân khu (tỷ lệ 1/2000) Khu vực 4 phường Bắc Cam Ranh","Quy hoạch phân khu","Đã phê duyệt","","Có","","","https://drive.google.com/file/d/1_f0COxked_yzxWk6r8hGsetIx2rLOd48/view","https://drive.google.com/drive/folders/1Ubj5K39-4UL43TilRLwfIGNoWFC_Qcmq"],["DA02","Điều chỉnh cục bộ quy hoạch phân khu tại ô đất E1-QP-01","Điều chỉnh quy hoạch","Đang lập hồ sơ","","Có","560","150","",""],["DA03","Quy hoạch chi tiết (tỷ lệ 1/500) Khu vực sân vận động phường Cam Nghĩa (cũ)","Quy hoạch chi tiết","Đang lập hồ sơ","","Có","300","300","",""],["DA04","Quy hoạch chi tiết (tỷ lệ 1/500) Công viên cây xanh - hồ điều hòa Cam Nghĩa","Quy hoạch chi tiết","Đang thẩm định","","Có","360","390","",""],["DA05","Quy hoạch tổng mặt bằng Khu phía bắc núi Đỏ tổ dân phố Nghĩa Cam, phường Bắc Cam Ranh, tỉnh Khánh Hòa","Quy hoạch tổng mặt bằng","Đã chấp thuận","","Có","190","120","",""],["DA06","Dự án Nhà ở xã hội tại ô đất E1-OM-1, E1-OM-2","Dự án theo quy hoạch","Đang lập hồ sơ","","Có","600","290","",""],["DA07","Kế hoạch phát triển đô thị phường Bắc Cam Ranh giai đoạn 2026 – 2030","Kế hoạch phát triển đô thị","Đang lập hồ sơ","","Có","470","440","",""]],"tl":[["DA01","Quyết định phê duyệt đồ án","1591/QĐ-UBND","19/09/2024","https://drive.google.com/file/d/1bxZEHRwdEc7SnTdLJEmn6Gjt7Txvq66W/view"],["DA03","Quyết định phê duyệt Nhiệm vụ quy hoạch chi tiết","2279/QĐ-UBND","14/07/2026",""],["DA04","Quyết định phê duyệt Nhiệm vụ quy hoạch chi tiết","2278/QĐ-UBND","14/07/2026",""],["DA07","Quyết định phê duyệt báo cáo đề xuất xây dựng Kế hoạch","2065/QĐ-UBND","15/06/2026",""],["DA05","Thông báo chấp thuận","5793/TB-UBND","23/11/2026","https://drive.google.com/file/d/1GVimNfPBfqwg5gIdra4zSTGinmOXKHlo/view"],["DA08","Quyết định phê duyệt đồ án","2278/QĐ-UBND","31/12/2025","https://baccamranh.khanhhoa.gov.vn/Resources/Docs/v%C4%83n%20b%E1%BA%A3n/QD%202278%20phe%20duyet%20do%20an.pdf"],["DA09","Quyết định phê duyệt đồ án","1703/QĐ-UBND","20/05/2026","https://drive.google.com/file/d/1L1dv9-4WogX2BYzleZRL8OZSZ_D2dNUT/view"],["DA10","Quyết định phê duyệt đồ án","1340/QĐ-UBND","17/04/2026","https://drive.google.com/file/d/1moJCypP7x5RRHiCLgiiBls-SOzaWJhnk/view"]],"ch":[["Tên chuyên trang","Chuyên trang công bố thông tin"],["Cơ quan quản lý","Ủy ban nhân dân phường Bắc Cam Ranh"],["Đơn vị thực hiện","Phòng Môi trường, Nông nghiệp và Đô thị"],["Địa chỉ",""],["Điện thoại",""],["Thư điện tử",""]],"url":"https://script.google.com/macros/s/AKfycbwOK0K4oyAPBOU-uemkFfHWRhFKhhivsbN-C5aT-BVkP18sKe_JADXSs47pqeXR7zVw/exec","chon":""}/*DL*/;
+dung(SNAP);
+if(!coDuLieu){try{dung(JSON.parse(localStorage.getItem(KHO)||'null'));}catch(_){}}
+if(!coDuLieu)fetch('data.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(raw=>{if(!coDuLieu)dung(raw);}).catch(()=>{});
+fetch(API+'?api=json').then(r=>r.json()).then(raw=>{dung(raw);try{localStorage.setItem(KHO,JSON.stringify(raw));}catch(_){}})
+ .catch(()=>{if(!coDuLieu)$('list').innerHTML='<div class="empty">Chưa tải được dữ liệu, vui lòng tải lại trang.</div>';});
 }
 </script>
 </body>
