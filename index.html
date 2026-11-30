@@ -162,7 +162,7 @@ td,th,p,h1,h2,h3,a,span,label{overflow-wrap:anywhere}
 }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+<script src="qrcode.min.js"></script>
 </head>
 <body>
 <div class="top"><div class="wrap"><span>Phòng Môi trường, Nông nghiệp và Đô thị</span></div></div>
@@ -280,7 +280,7 @@ function open(id){
  $('d-trong').hidden=!!d.docs.length;
  $('d-docs').innerHTML=d.docs.map(([n,so,ng,u])=>`<tr><td>${esc(n)}</td><td>${esc(so)||'—'}</td><td class="d">${esc(ng)||'—'}</td><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Mở tệp</a>`:'<span class="note">Đang cập nhật</span>'}</td></tr>`).join('');
  const url=base()+'?da='+encodeURIComponent(d.id);
- const qi=anhQR(d.qr);
+ const qi='';
  let qsvg='';try{if(window.qrcode&&d.tl){const q=qrcode(0,'M');q.addData(d.tl);q.make();qsvg=q.createSvgTag({cellSize:4,margin:0,scalable:true})}}catch(_){}
  $('d-qr').innerHTML=qsvg?qsvg:qi?`<img src="${esc(qi)}" alt="Mã QR">`:'<span class="note" style="display:block;line-height:1.4;padding:24px 8px;width:160px">Mã QR đang cập nhật</span>';
  const go=d.tl||'';const g=$('d-go');g.classList.toggle('off',!go);if(go){g.href=go;g.removeAttribute('aria-disabled')}else{g.removeAttribute('href');g.setAttribute('aria-disabled','true')}
