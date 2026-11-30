@@ -163,6 +163,7 @@ td,th,p,h1,h2,h3,a,span,label{overflow-wrap:anywhere}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="qrcode.min.js"></script>
+<link rel="preconnect" href="https://drive.google.com">
 </head>
 <body>
 <div class="top"><div class="wrap"><span>Phòng Môi trường, Nông nghiệp và Đô thị</span></div></div>
@@ -278,7 +279,7 @@ function open(id){
  $('d-t').textContent=d.ten;$('d-s').textContent=d.tom;
  $('d-docs').closest('table').hidden=!d.docs.length;
  $('d-trong').hidden=!!d.docs.length;
- $('d-docs').innerHTML=d.docs.map(([n,so,ng,u])=>`<tr><td>${esc(n)}</td><td>${esc(so)||'—'}</td><td class="d">${esc(ng)||'—'}</td><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Mở tệp</a>`:'<span class="note">Đang cập nhật</span>'}</td></tr>`).join('');
+ $('d-docs').innerHTML=d.docs.map(([n,so,ng,u])=>`<tr><td>${esc(n)}</td><td>${esc(so)||'—'}</td><td class="d">${esc(ng)||'—'}</td><td>${u?`<a href="${esc(u.replace(/(drive\.google\.com\/file\/d\/[^/?#]+)\/view.*$/,'$1/preview'))}" target="_blank" rel="noopener">Mở tệp</a>`:'<span class="note">Đang cập nhật</span>'}</td></tr>`).join('');
  const url=base()+'?da='+encodeURIComponent(d.id);
  const qi='';
  let qsvg='';try{if(window.qrcode&&d.tl){const q=qrcode(0,'M');q.addData(d.tl);q.make();qsvg=q.createSvgTag({cellSize:4,margin:0,scalable:true})}}catch(_){}
